@@ -1,0 +1,58 @@
+# Database backups and exports (all locations)
+/Backups/
+/backups/
+**/Backups/
+**/backups/
+*backup*.sql
+*dump*.sql
+*.dump
+*.bak
+*.backup
+
+# Historical duplicate SQL copies
+*نسخة*.sql
+* (2).sql
+* (3).sql
+
+# Test databases, raw outputs, and local test artifacts
+/test/
+/Test/
+/tests/
+/Tests/
+**/test/
+**/Test/
+**/tests/
+**/Tests/
+*_results.txt
+*_results_*.txt
+*_after_*.txt
+*integrity*.txt
+
+# Test-only data insertion script; not part of general setup
+/inventory_opening_baseline.sql
+
+# Local settings, logs, credentials, and connection files
+/README_LOCAL.md
+/.setting/
+/.settings/
+**/.setting/
+**/.settings/
+*.log
+*.log.*
+.env
+.env.*
+!.env.example
+*credential*
+*secret*
+*password*
+*passwd*
+*connection*
+*connect*
+*my.cnf
+my.ini
+
+# Editor and operating-system files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

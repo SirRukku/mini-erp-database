@@ -1,0 +1,119 @@
+Table customers {
+  customer_id int [pk, not null]
+  customer_name varchar(60)
+  city varchar(40)
+}
+
+Table vendors {
+  vendor_id int [pk, not null]
+  vendor_name varchar(60)
+  city varchar(40)
+}
+
+Table products {
+  product_id int [pk, not null]
+  product_name varchar(60)
+  category varchar(30)
+  unit_price decimal(10,2)
+  stock_qty int
+  reorder_level int
+  vendor_id int
+
+  Indexes {
+    vendor_id [name: 'vendor_id']
+  }
+}
+
+Table sales_orders {
+  order_id int [pk, not null]
+  customer_id int
+  order_date date
+
+  Indexes {
+    customer_id [name: 'customer_id']
+  }
+}
+
+Table sales_order_items {
+  item_id int [pk, increment, not null]
+  order_id int
+  product_id int
+  quantity int
+  unit_price decimal(10,2)
+
+  Indexes {
+    order_id [name: 'order_id']
+    product_id [name: 'product_id']
+  }
+}
+
+Table purchase_orders {
+  po_id int [pk, not null]
+  vendor_id int
+  product_id int
+  quantity int
+  unit_cost decimal(10,2)
+  order_date date
+  status varchar(20)
+
+  Indexes {
+    vendor_id [name: 'vendor_id']
+    product_id [name: 'product_id']
+  }
+}
+
+Table purchase_order_headers {
+  po_id int [pk, increment, not null]
+  vendor_id int [not null]
+  order_date date [not null]
+  status varchar(20) [not null]
+
+  Indexes {
+    vendor_id [name: 'idx_poh_vendor']
+  }
+}
+
+Table purchase_order_items {
+  po_item_id int [pk, increment, not null]
+  po_id int [not null]
+  product_id int [not null]
+  quantity int [not null]
+  unit_cost decimal(10,2) [not null]
+
+  Indexes {
+    po_id [name: 'idx_poi_po']
+    product_id [name: 'idx_poi_product']
+  }
+}
+
+Table inventory_transactions {
+  txn_id int [pk, increment, not null]
+  product_id int [not null]
+  txn_date date [not null, note: 'Movement date used by this educational ledger. Opening rows use the educational snapshot date 2026-12-06; this is not a verified historical movement date or physical-count date.']
+  txn_type varchar(20) [not null, note: 'Opening = assumed starting balance; Sale = stock issue; Purchase Receipt = recorded receipt movement.']
+  quantity_change int [not null, note: 'Signed stock movement: positive adds stock and negative removes stock. Opening must be nonnegative, Sale negative, and Purchase Receipt positive.']
+  sales_order_item_id int
+  po_item_id int
+  assumption_codes varchar(20) [not null, note: 'Provenance label for opening rows. SNAPSHOT means the opening quantity was copied from stored products.stock_qty; it is not a verified physical count.']
+
+  Indexes {
+    sales_order_item_id [unique, name: 'uq_it_sales_item']
+    po_item_id [unique, name: 'uq_it_po_item']
+    (product_id, txn_date, txn_id) [name: 'idx_it_product_date']
+  }
+
+  Note: 'Educational stock ledger. Opening balances are assumed SNAPSHOT values, not verified physical counts or reconstructed historical movements.'
+}
+
+Ref: products.vendor_id > vendors.vendor_id
+Ref: sales_orders.customer_id > customers.customer_id
+Ref: sales_order_items.order_id > sales_orders.order_id
+Ref: sales_order_items.product_id > products.product_id
+Ref: purchase_orders.vendor_id > vendors.vendor_id
+Ref: purchase_orders.product_id > products.product_id
+Ref: purchase_order_headers.vendor_id > vendors.vendor_id
+Ref: purchase_order_items.po_id > purchase_order_headers.po_id
+Ref: purchase_order_items.product_id > products.product_id
+Ref: inventory_transactions.po_item_id > purchase_order_items.po_item_id
+Ref: inventory_transactions.product_id > products.product_id
+Ref: inventory_transactions.sales_order_item_id > sales_order_items.item_id
