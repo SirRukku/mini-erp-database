@@ -114,5 +114,6 @@ Ref: purchase_orders.product_id > products.product_id
 Ref: purchase_order_headers.vendor_id > vendors.vendor_id
 Ref: purchase_order_items.po_id > purchase_order_headers.po_id
 Ref: purchase_order_items.product_id > products.product_id
+Ref: inventory_transactions.product_id > products.product_id
 Ref: inventory_transactions.po_item_id - purchase_order_items.po_item_id
 Ref: inventory_transactions.sales_order_item_id - sales_order_items.item_id

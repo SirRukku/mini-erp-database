@@ -1,36 +1,76 @@
 # Testing and Verification
 
-## Evidence and scope
+## Evidence Notes
 
-Azure SQL results below are **owner-reported** for `DP300-LAP_2026-12-25T22-30Z`. The audit inspected files only. It did not connect to a database or execute SQL. The migration source outside this working tree describes the initial schema, including the two original UNIQUE constraints. The supplied baseline inspection SQL is a query template, not saved execution output. No Azure result exports were available here.
+Recorded manually; execution output is not included.
 
-## Inspection and integrity
+This document combines the earlier test summary with the test references and limitations. It distinguishes the documented MySQL snapshot, historical isolated test-copy results, and Azure SQL lab notes. Scripts in the repository are provided for review and reproducibility; their presence does not mean they were executed for this publication.
 
-| Purpose | Preconditions / SQL reference | Expected | Reported outcome | Cleanup and evidence |
-|---|---|---|---|---|
-| Object and key inventory | Intended lab; `azure_sql/01_phase0_4_inspection.sql` | 9 project tables, 1 view, 9 PKs, 12 FKs | Counts reported as expected; `sysdiagrams` is an SSMS support table | Read-only; owner report |
-| Row reconciliation | Same script, count queries | 92 rows in inspected MySQL; compare Azure | MySQL 92, both ledgers empty; expected 102 was not recovered | Read-only; owner report |
-| Index definitions | Same script, index catalog | Two unique filtered source indexes | Both filters confirmed after change | Read-only inspection; owner report |
-| FK and CHECK validation | Same script, FK catalog and DBCC | 12 enabled, trusted FKs; no violations | Reported enabled and trusted; DBCC returned no violations | Read-only checks; owner report |
-| Duplicate sources | Same script, grouped non-NULL references | Zero rows | No duplicates reported | Read-only; owner report |
-| Stock comparison | Same script, balance query | Empty ledger gives zero; difference equals stored stock | 283 total stored units, zero ledger balance per product | Read-only; owner report |
+## MySQL Baseline Snapshot
 
-Inspected MySQL counts are 8 customers, 5 vendors, 10 products, 15 sales orders, 30 sales lines, 8 legacy POs, 8 PO headers, 8 PO lines and 0 inventory transactions. Total 92. The Azure count results are not independently captured here. A successful constraint check does not prove business semantics or physical stock.
+The documented 2026-12-05 MySQL snapshot contains:
 
-## Transaction tests
+| Table | Rows |
+|---|---:|
+| customers | 8 |
+| vendors | 5 |
+| products | 10 |
+| sales_orders | 15 |
+| sales_order_items | 30 |
+| purchase_orders | 8 |
+| purchase_order_headers | 8 |
+| purchase_order_items | 8 |
+| inventory_transactions | 0 |
+| Total | 92 |
 
-The owner reports the following results. `azure_sql/02_phase5_transaction_tests.sql` is an unexecuted template for equivalent checks, with an explicit disposable-database opt-in. Preconditions include an existing product and unused valid sale and received-PO source lines, no ambient transaction, and the documented constraints. Test quantities are illustrative. The template does not update product stock.
+The snapshot contains nine project tables and the customer_sales_summary view. The inventory ledger is empty in this snapshot.
 
-| Test | Expected / owner-reported outcome | Cleanup |
-|---|---|---|
-| Opening rollback | Row visible inside transaction; absent after rollback | Rollback |
-| Opening commit | Row visible after commit; absent after deletion | Delete only captured test row |
-| Sale | Negative quantity and valid sales item visible inside transaction | Template rolls back |
-| Purchase Receipt | Positive quantity and valid PO item visible inside transaction | Template rolls back |
-| Combined | Both movements visible in one transaction; none remain afterward | Rollback |
+## Earlier Isolated MySQL Test Copy
 
-The owner reported successful movement tests. Individual cleanup details for the standalone Sale and Receipt tests were not supplied; rollback is the template's choice. A disconnected session after COMMIT can leave a marked test row. Use a disposable lab and review the marker before cleanup. Neither the original reported tests nor these templates prove automatic stock updates or a complete ledger.
+A separate historical test copy contained 102 rows: the 92 base rows plus 10 assumed SNAPSHOT opening rows totaling 283 units. The stored quantities were copied into opening rows for a learning exercise; they were not a verified physical count or reconstructed historical movements.
 
-## Earlier MySQL test copy
+The saved test notes record:
+- Opening ledger quantities totaling 283 across 10 products.
+- Ledger balances that matched the stored products.stock_qty values in that test copy.
+- Eight legacy purchase orders matching their normalized header and item records.
+- Sample sales revenue of 66,425, received purchase cost of 78,650, and pending purchase cost of 3,300.
+- Estimated gross margin of 11,430 with cost coverage of 81.8%.
 
-Older saved outputs under `test/` report a separate learning test with 10 assumed SNAPSHOT openings totaling 283, zero balance differences and 8 matching legacy/normalized POs. Those results are historical and do not describe the current inspected empty ledger. No SQL was rerun for this audit.
+Recorded manually; execution output is not included. These results apply only to that historical test copy and do not describe the empty-ledger baseline above. Gross margin is an estimate, not accounting profit.
+
+## Azure SQL Inspection and Integrity Notes
+
+The Azure SQL lab is separate from the MySQL database. The recorded lab notes list:
+- Nine project tables and one view; sysdiagrams is an SSMS support table.
+- Nine project-table primary keys and 12 enabled, trusted foreign keys.
+- No constraint violations from the recorded DBCC check.
+- No duplicate non-NULL sales or purchase source references in the recorded checks.
+- Two filtered unique indexes on the nullable source-reference columns.
+- An empty inventory ledger and 283 total units in stored products.stock_qty.
+
+Recorded manually; execution output is not included. The script azure_sql/01_phase0_4_inspection.sql contains read-only queries for object inventory, row counts, columns, keys, foreign keys, indexes, CHECK constraints, duplicate references, stock comparison, and DBCC CHECKCONSTRAINTS.
+
+## Transaction Tests
+
+The earlier notes describe an Opening rollback and an Opening commit followed by cleanup. They also describe Sale and Purchase Receipt rows inserted together in one transaction and then rolled back. The notes do not include captured execution output proving separate Sale-only and Purchase-Receipt-only runs.
+
+The current azure_sql/02_phase5_transaction_tests.sql template contains separate Sale and Purchase Receipt transactions, a combined transaction, Opening rollback, and Opening commit/cleanup checks. It is opt-in and remains an unexecuted template until run on a disposable lab copy. It does not update products.stock_qty.
+
+Before running the template:
+- Use a disposable Azure SQL database copy, never production.
+- Set @run_tests to 1 and @expected_database to the exact disposable database name.
+- Confirm that an unused sales order line and an unused received purchase-order line exist.
+- Run with no ambient transaction and with the required SET options enabled.
+- Save the Messages and Results output, record the database name and date, and verify that no rows with the printed TEST_ marker remain.
+
+A disconnected session after the Opening COMMIT can leave the marked row behind. Review the exact marker before any manual cleanup. The template also consumes identity values even when rows are rolled back.
+
+## Filtered Unique Indexes
+
+SQL Server permits only one NULL in a single-column UNIQUE constraint. The Azure SQL migration therefore uses filtered unique indexes on the source-reference columns so duplicate non-NULL references are prevented while multiple NULL values remain allowed.
+
+The original historical index-creation script and its execution output were not preserved in the repository. azure_sql/03_filtered_unique_indexes.sql is a reconstructed migration template based on the documented original constraint names and resulting index design. It is not represented as the exact historical script and has not been executed from this repository.
+
+## What These Checks Do Not Prove
+
+Constraint checks confirm database rules, not business truth. The tests do not prove that a sales order was shipped, a purchase order was physically received, a product and quantity match the referenced source line, or products.stock_qty is automatically updated. No complete physical inventory history, backup-integrity test, or recovery-point verification is claimed.

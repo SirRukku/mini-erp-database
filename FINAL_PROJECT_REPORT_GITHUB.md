@@ -1,42 +1,36 @@
 # Mini ERP — Portfolio Report
 
-## Project
+## Project Summary
 
-An educational MySQL 8.0.46 relational database for sales, purchasing, inventory concepts, and SQL reporting. A separate Azure SQL lab supports DP-300 practice in database inspection, schema changes, integrity checks, restore-related work, and transaction behavior.
+Mini ERP is an educational MySQL 8.0.46 relational database project for sales, purchasing, inventory concepts, and SQL reporting. A separate Azure SQL lab supports DP-300 practice in database inspection, integrity checks, filtered indexes, and transaction behavior.
 
-This is a learning and portfolio project, not an operational ERP system. It does not include an application or live business workflows.
+The project includes nine tables and one customer sales summary view. Purchase orders use a normalized header-and-item structure, while the legacy purchase table remains available for comparison.
 
-## Data Model and SQL Work
+## Work Completed
 
-Nine project tables represent customers, vendors, products, sales order headers and lines, legacy purchase orders, normalized purchase headers and lines, and inventory transactions. The `customer_sales_summary` view aggregates sales by customer. The legacy purchase table is retained for comparison with the normalized purchase structure.
+- Designed the relational schema, primary keys, foreign keys, indexes, and CHECK constraints.
+- Prepared sales, purchasing, customer, product, and stock-status reports.
+- Used joins, grouping, aggregate functions, subqueries, and window functions.
+- Added a view for customer sales summaries.
+- Added read-only inventory verification and legacy/normalized purchase comparisons.
+- Prepared a separate Azure SQL lab with inspection queries and a disposable transaction-test template.
 
-The technical work covers relational modeling, header-and-line relationships, SQL joins and aggregations, view-based reporting, data-integrity checks, Azure SQL filtered unique indexes, and transaction testing.
+## Data and Test Notes
 
-Key SQL files:
-- [`database_schema.sql`](database_schema.sql) — database schema.
-- [`sql02_queries.sql`](sql02_queries.sql) — read-only sales, purchasing, and reporting queries.
-- [`inventory_verification.sql`](inventory_verification.sql) — inventory balance, integrity, and source-reference checks.
+The project seed contains 92 fictional sample rows across eight populated tables. The inventory transaction table is created empty by the schema and is not populated by sample_data.sql.
 
-## Reported Findings
+An earlier isolated MySQL test copy used 10 assumed SNAPSHOT opening rows totaling 283 units. That test copy is separate from the inspected 92-row baseline; the assumed openings are not verified physical counts or historical movements.
 
-The owner reports 92 rows in the inspected MySQL baseline. The inventory ledger was empty in both inspected environments. In Azure SQL, stored `products.stock_qty` totals 283, but the empty ledger contains no movement records to substantiate those quantities as recorded inventory movements.
+Azure SQL inspection, integrity, and index results were recorded manually. Recorded manually; execution output is not included. The detailed test references, evidence limits, and the current transaction-test status are in [Testing and Verification](TESTING_AND_VERIFICATION.md).
 
-A separate historical MySQL test copy contained 102 rows, including 10 assumed `SNAPSHOT` opening entries. These were learning assumptions, not verified historical movements or physical-count evidence, and are not part of the current inspected 92-row baseline.
+## Main Files
 
-For the Azure SQL lab, the owner reports:
-- 9 project-table primary keys and 12 enabled and trusted foreign keys.
-- No violations from constraint checks and no duplicate non-NULL source references.
-- Two filtered unique indexes replacing nullable source UNIQUE constraints in Azure SQL only. They enforce uniqueness for populated source references while allowing multiple NULL references for opening entries.
-- Successful Opening rollback and Opening commit followed by cleanup tests.
-- Sale and Purchase Receipt records inserted and verified together in one transaction, then rolled back. No standalone Sale-only or Purchase Receipt-only tests were performed.
-- An initial `TEST_ROLLBACK` attempt rejected by a CHECK constraint; it was not a successful test.
-
-`sysdiagrams` is an SSMS support table, not a project table. These Azure results are owner-reported and were not independently rerun during the documentation audit.
+- [database_schema.sql](database_schema.sql) — MySQL database structure.
+- [sample_data.sql](sample_data.sql) — fictional seed data using INSERT statements only.
+- [sql02_queries.sql](sql02_queries.sql) — reporting queries.
+- [inventory_verification.sql](inventory_verification.sql) — read-only verification queries.
+- [azure_sql](azure_sql) — separate Azure SQL lab scripts.
 
 ## Limitations
 
-The tests do not prove automatic updates to `products.stock_qty`, actual physical stock quantities, a complete inventory history, or product-and-quantity consistency between inventory movements and their source records.
-
-Backup integrity, restore verification, and recovery-point evidence were not captured, so no backup or recovery capability is claimed.
-
-See [GITHUB_TEST_SUMMARY.md](GITHUB_TEST_SUMMARY.md) for the detailed evidence and test limitations.
+The project is not a production ERP system. Sales orders do not prove shipment, and a purchase order marked Received does not establish actual receipt date or quantity. The inventory ledger does not automatically update products.stock_qty. The model does not cover partial fulfillment, returns, damage, transfers, or accounting profit. The Azure SQL lab is separate from the MySQL database.

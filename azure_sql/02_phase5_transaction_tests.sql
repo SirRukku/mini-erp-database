@@ -12,7 +12,7 @@ IF @run_tests <> 1 OR @expected_database IS NULL OR DB_NAME() <> @expected_datab
 IF @@TRANCOUNT <> 0
     THROW 51001, 'Run in a session with no existing transaction.', 1;
 IF (@@OPTIONS & 2) = 2
-    THROW 51011, 'Disable IMPLICIT_TRANSACTIONS before running this template.', 1;
+    THROW 51020, 'Disable IMPLICIT_TRANSACTIONS before running this template.', 1;
 
 SET XACT_ABORT ON;
 DECLARE @marker nvarchar(20) = N'TEST_' + LEFT(REPLACE(CONVERT(nvarchar(36), NEWID()), N'-', N''), 15);
