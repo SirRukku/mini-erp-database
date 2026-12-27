@@ -21,7 +21,7 @@ The project seed contains 92 fictional sample rows across eight populated tables
 
 An earlier isolated MySQL test copy used 10 assumed SNAPSHOT opening rows totaling 283 units. That test copy is separate from the inspected 92-row baseline; the assumed openings are not verified physical counts or historical movements.
 
-Azure SQL inspection, integrity, and index results were recorded manually. Recorded manually; execution output is not included. The detailed test references, evidence limits, and the current transaction-test status are in [Testing and Verification](TESTING_AND_VERIFICATION.md).
+Azure SQL inspection, integrity, and filtered-index results remain manually recorded without captured execution output. The transaction tests were separately executed on a disposable restore copy, with the Messages output saved in the repository. The detailed test references and evidence limits are in [Testing and Verification](TESTING_AND_VERIFICATION.md).
 
 ## Main Files
 
