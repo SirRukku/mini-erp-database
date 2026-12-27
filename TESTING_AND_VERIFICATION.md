@@ -2,9 +2,9 @@
 
 ## Evidence Notes
 
-Recorded manually; execution output is not included.
+The MySQL snapshot, historical isolated-copy notes, and Azure SQL inspection, integrity, and filtered-index notes below were recorded manually; their original execution output is not included. The Azure SQL transaction-test output is preserved separately and documented in the Transaction Tests section.
 
-This document combines the earlier test summary with the test references and limitations. It distinguishes the documented MySQL snapshot, historical isolated test-copy results, and Azure SQL lab notes. Scripts in the repository are provided for review and reproducibility; their presence does not mean they were executed for this publication.
+This document combines the earlier test summary with the test references and limitations. It distinguishes the documented MySQL snapshot, historical isolated test-copy results, and Azure SQL lab notes. The transaction-test execution described below is the exception to the general rule that a script's presence alone does not establish that it was run.
 
 ## MySQL Baseline Snapshot
 
