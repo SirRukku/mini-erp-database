@@ -52,18 +52,17 @@ Recorded manually; execution output is not included. The script azure_sql/01_pha
 
 ## Transaction Tests
 
-The earlier notes describe an Opening rollback and an Opening commit followed by cleanup. They also describe Sale and Purchase Receipt rows inserted together in one transaction and then rolled back. The notes do not include captured execution output proving separate Sale-only and Purchase-Receipt-only runs.
+The opt-in template azure_sql/02_phase5_transaction_tests.sql was executed successfully on the disposable Azure SQL restore copy `DP300-LAP_2026-12-25T22-30Z` on 2026-12-27. It was not run against the original database.
 
-The current azure_sql/02_phase5_transaction_tests.sql template contains separate Sale and Purchase Receipt transactions, a combined transaction, Opening rollback, and Opening commit/cleanup checks. It is opt-in and remains an unexecuted template until run on a disposable lab copy. It does not update products.stock_qty.
+The saved Messages output in [azure_sql/transaction_test_output.txt](azure_sql/transaction_test_output.txt) records:
+- Opening rollback visibility and cleanup verified.
+- Opening commit visibility and cleanup verified.
+- Sale-only and Purchase Receipt-only transaction checks, followed by the combined movement check, completed successfully; the script prints the final movement verification message only after all three checks pass and their test rows are rolled back.
+- The temporary marker was `TEST_397224044FD3423`.
 
-Before running the template:
-- Use a disposable Azure SQL database copy, never production.
-- Set @run_tests to 1 and @expected_database to the exact disposable database name.
-- Confirm that an unused sales order line and an unused received purchase-order line exist.
-- Run with no ambient transaction and with the required SET options enabled.
-- Save the Messages and Results output, record the database name and date, and verify that no rows with the printed TEST_ marker remain.
+The script completed without a reported SQL error. It does not update `products.stock_qty`. The output is evidence of transaction visibility and cleanup in this disposable lab copy; it does not prove real-world shipment, receipt, or inventory accuracy.
 
-A disconnected session after the Opening COMMIT can leave the marked row behind. Review the exact marker before any manual cleanup. The template also consumes identity values even when rows are rolled back.
+For reproducibility, the script remains opt-in: use a disposable Azure SQL copy, set `@run_tests` to 1 and `@expected_database` to the exact database name, confirm unused valid source lines exist, and run with no ambient transaction and the required SET options enabled. Review the exact printed marker if a session disconnects after COMMIT. The script consumes identity values even when rows are rolled back.
 
 ## Filtered Unique Indexes
 
