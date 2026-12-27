@@ -1,10 +1,10 @@
 -- Azure SQL / SQL Server.
 -- RECONSTRUCTED MIGRATION TEMPLATE; this is not the original historical script.
 -- The original execution file and output were not preserved in the repository.
--- This template replaces the two nullable source UNIQUE constraints from the
--- initial migration with filtered unique indexes on populated source references.
--- It has not been executed from this repository. Do not run it if the change
--- has already been applied. Use a disposable lab copy, never production.
+-- Replaces the two nullable source UNIQUE constraints from the initial migration
+-- with filtered unique indexes on populated source references.
+-- Not executed from this repository. Do not run if the change has already been
+-- applied. Use a disposable lab copy, never production.
 
 SET ANSI_NULLS ON;
 SET ANSI_PADDING ON;
@@ -29,42 +29,36 @@ IF OBJECT_ID(N'dbo.inventory_transactions', N'U') IS NULL
 
 DECLARE @has_sales_constraint bit =
     CASE WHEN EXISTS (
-        SELECT 1
-        FROM sys.key_constraints
+        SELECT 1 FROM sys.key_constraints
         WHERE parent_object_id = OBJECT_ID(N'dbo.inventory_transactions')
-          AND name = N'UQ_it_sales_item'
-          AND type = N'U'
+          AND name = N'UQ_it_sales_item' AND type = N'U'
     ) THEN 1 ELSE 0 END;
 
 DECLARE @has_po_constraint bit =
     CASE WHEN EXISTS (
-        SELECT 1
-        FROM sys.key_constraints
+        SELECT 1 FROM sys.key_constraints
         WHERE parent_object_id = OBJECT_ID(N'dbo.inventory_transactions')
-          AND name = N'UQ_it_po_item'
-          AND type = N'U'
+          AND name = N'UQ_it_po_item' AND type = N'U'
     ) THEN 1 ELSE 0 END;
 
 DECLARE @has_sales_index bit =
     CASE WHEN EXISTS (
-        SELECT 1
-        FROM sys.indexes
+        SELECT 1 FROM sys.indexes
         WHERE object_id = OBJECT_ID(N'dbo.inventory_transactions')
           AND name = N'UX_it_sales_item_not_null'
-          AND is_unique = 1
-          AND has_filter = 1
-          AND filter_definition LIKE N'%sales_order_item_id%IS NOT NULL%'
+          AND is_unique = 1 AND has_filter = 1
+          AND CHARINDEX(N'sales_order_item_id', filter_definition) > 0
+          AND CHARINDEX(N'IS NOT NULL', filter_definition) > 0
     ) THEN 1 ELSE 0 END;
 
 DECLARE @has_po_index bit =
     CASE WHEN EXISTS (
-        SELECT 1
-        FROM sys.indexes
+        SELECT 1 FROM sys.indexes
         WHERE object_id = OBJECT_ID(N'dbo.inventory_transactions')
           AND name = N'UX_it_po_item_not_null'
-          AND is_unique = 1
-          AND has_filter = 1
-          AND filter_definition LIKE N'%po_item_id%IS NOT NULL%'
+          AND is_unique = 1 AND has_filter = 1
+          AND CHARINDEX(N'po_item_id', filter_definition) > 0
+          AND CHARINDEX(N'IS NOT NULL', filter_definition) > 0
     ) THEN 1 ELSE 0 END;
 
 IF @has_sales_constraint = 1 AND @has_po_constraint = 1
