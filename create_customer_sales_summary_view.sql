@@ -1,11 +1,15 @@
 -- Creates or replaces the customer sales summary view.
 -- This file changes the database schema. Run only in an approved environment
 -- after confirming the target schema and taking a backup.
--- Omitting DEFINER makes MySQL use the account executing this statement.
+-- MySQL assigns the executing account as the view DEFINER.
+-- SQL SECURITY INVOKER checks privileges using the account querying the view.
 
 USE mini_erp;
 
-CREATE OR REPLACE VIEW customer_sales_summary AS
+CREATE OR REPLACE
+ALGORITHM=UNDEFINED
+SQL SECURITY INVOKER
+VIEW customer_sales_summary AS
 SELECT c.customer_id,
        c.customer_name,
        c.city,

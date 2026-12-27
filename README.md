@@ -2,80 +2,96 @@
 
 ## Project Overview
 
-Mini ERP is a small educational MySQL database project for customer and vendor records, products, sales orders, purchasing, basic inventory tracking, and business reports. It is designed to demonstrate relational database and SQL fundamentals at a junior level.
+Mini ERP is an educational MySQL 8.0.46 relational database project covering customer and vendor records, products, sales, purchasing, inventory concepts, and SQL reporting.
 
-**This is an educational portfolio project using generated fictional sample data; it is not an operational ERP system.**
+It uses generated fictional sample data and demonstrates practical database design and SQL skills. It is a learning and portfolio project, not an operational ERP system. It does not include an application or live business workflows.
 
-## Project Objectives
-
-- Model common sales and purchasing data with clear relationships.
-- Practice primary keys, foreign keys, constraints, indexes, joins, grouping, and views.
-- Prepare useful sample reports for sales, purchasing, products, customers, and stock alerts.
-- Explain data assumptions and limitations instead of presenting estimates as verified business facts.
-
-## Database Structure
-
-The documented test schema contains nine tables and one view:
-
-- `customers`, `vendors`, and `products` hold core business records.
-- `sales_orders` and `sales_order_items` represent sales order headers and lines.
-- `purchase_order_headers` and `purchase_order_items` represent normalized purchase orders. The older `purchase_orders` table is retained as a legacy comparison source.
-- `inventory_transactions` stores signed inventory movements.
-- `customer_sales_summary` is a view that aggregates sales by customer.
-
-See the database schema and relationships documentation for details.
+A separate Azure SQL lab complements the project with DP-300 learning and database administration practice. It is a separate environment, not an extension of the MySQL database.
 
 ## Technologies Used
 
-- MySQL 8.0
-- SQL
-- MySQL Workbench (for database inspection and query execution)
-- Markdown documentation
+MySQL 8.0.46 | SQL | MySQL Workbench | Azure SQL Database (separate lab) | T-SQL | SQL Server Management Studio (SSMS)
 
-## Key SQL Concepts
+## Database Structure
 
-- Relational modeling and one-to-many relationships
-- Primary keys and foreign keys
-- `CHECK`, `UNIQUE`, and other constraints
-- Indexes
-- `JOIN`, `GROUP BY`, aggregate functions, subqueries, and window functions
-- Views and read-only reporting queries
-- Header/detail table design for purchase orders
+The MySQL schema contains nine project tables and one view:
 
-## Inventory Tracking Approach
+- `customers`, `vendors`, and `products` hold core business records.
+- `sales_orders` and `sales_order_items` represent sales order headers and lines.
+- `purchase_order_headers` and `purchase_order_items` represent normalized purchase orders.
+- `purchase_orders` is retained as a legacy comparison table.
+- `inventory_transactions` is designed to record signed inventory movements.
+- `customer_sales_summary` aggregates sales by customer.
 
-The project includes a basic signed inventory ledger. Positive `quantity_change` values add stock; negative values remove stock.
+### Entity Relationship Diagram
 
-The sample test database has one opening row per product labeled `SNAPSHOT`, totaling 283 units. These quantities were copied from stored `products.stock_qty` values at a prospective learning cutover. **They are assumed educational starting balances, not a verified physical count and not reconstructed historical inventory.** No historical sale or purchase receipt movements were invented.
+![Mini ERP Entity Relationship Diagram](ERD.png)
 
-## Testing and Verification
+## SQL Work Demonstrated
 
-See [GITHUB_TEST_SUMMARY.md](GITHUB_TEST_SUMMARY.md) for a concise summary of the recorded sample-database checks. These results were saved from earlier test runs and were not rerun during publication preparation.
+- Relational modeling and one-to-many relationships.
+- Primary keys, foreign keys, CHECK constraints, UNIQUE constraints, and indexes.
+- SQL joins, grouping, aggregate functions, and subqueries.
+- Window functions: `SUM() OVER()` for revenue-share calculations and `RANK() OVER()` for customer ranking.
+- Views and read-only reporting queries.
+- Header-and-detail table design for purchasing.
+- Inventory balance comparisons, source-reference checks, and data-integrity verification.
 
-The recorded checks include:
+## Key SQL Files
 
-- Nine tables and one view.
-- Ten opening rows totaling 283 units, one per product.
-- Ledger balances equal the stored product quantities in the sample test data.
-- No mismatches between eight legacy purchase orders and their normalized header/item records.
-- Sales revenue of 66,425; received purchase cost of 78,650; pending purchase cost of 3,300.
-- Estimated gross margin on sales with available received-cost data of 11,430. The estimate covers only 81.8% of total sales revenue; it is not accounting profit.
+- [`database_schema.sql`](database_schema.sql) creates the MySQL database schema, tables, constraints, indexes, and view. It creates an empty schema and does not insert sample rows.
+- [`sql02_queries.sql`](sql02_queries.sql) contains sales, purchasing, customer, product, and business reporting queries.
+- [`create_customer_sales_summary_view.sql`](create_customer_sales_summary_view.sql) contains the standalone view definition.
+- [`inventory_verification.sql`](inventory_verification.sql) contains read-only queries for checking inventory balances, opening entries, source references, and legacy and normalized purchase orders. It does not add inventory rows. Results depend on the data already in the database.
 
-These are sample-data checks. They do not prove physical inventory, operational workflow correctness, or accounting profit. See [GITHUB_TEST_SUMMARY.md](GITHUB_TEST_SUMMARY.md) for the sanitized recorded results.
+## Inventory Tracking and Data Assumptions
+
+The owner reports that the current inspected MySQL baseline contains 92 rows and has an empty inventory ledger. The separate Azure SQL lab ledger was also reported empty.
+
+In Azure SQL, stored `products.stock_qty` totals 283 across 10 products. Because the ledger is empty, it contains no movement records that substantiate those stored quantities as recorded inventory movements.
+
+A separate historical MySQL test copy contained 102 rows, including 10 assumed `SNAPSHOT` opening entries totaling 283. These entries copied stored product quantities for a learning exercise. They are not verified historical movements or physical-count evidence, and they are not part of the current inspected MySQL baseline.
+
+## Azure SQL / DP-300 Learning Lab
+
+The separate Azure SQL lab covers database inspection, reconciliation, schema changes, integrity checks, and transaction behavior.
+
+The owner reports 9 project-table primary keys and 12 enabled and trusted foreign keys. The owner also reports two filtered unique indexes in Azure SQL only to enforce uniqueness on populated inventory source references while allowing multiple NULL references for opening entries.
+
+Reported transaction tests included:
+- A successful Opening rollback.
+- A successful Opening commit followed by cleanup.
+- Sale and Purchase Receipt records inserted and verified together in one transaction, then rolled back. They were not tested separately.
+- An initial `TEST_ROLLBACK` attempt rejected by a CHECK constraint; it was not a successful test.
+
+These results are owner-reported and were not independently rerun during the documentation audit. Backup integrity and recovery-point verification are not claimed because supporting evidence was not captured.
+
+## Testing and Documentation
+
+See [GITHUB_TEST_SUMMARY.md](GITHUB_TEST_SUMMARY.md) for the recorded sample-database results and their evidence limitations.
+
+The schema, relationships, and design decisions are documented in:
+- [DATABASE_SCHEMA_GITHUB.md](DATABASE_SCHEMA_GITHUB.md)
+- [DATABASE_RELATIONSHIPS.md](DATABASE_RELATIONSHIPS.md)
+- [DESIGN_DECISIONS_GITHUB.md](DESIGN_DECISIONS_GITHUB.md)
 
 ## Known Limitations
 
 - Sales order dates do not establish shipment dates or prove that orders were fulfilled.
-- Purchase order dates and a `Received` status do not capture actual receipt dates or partial quantities received.
-- The opening `SNAPSHOT` values are not verified by a dated physical count.
+- Purchase order dates and a `Received` status do not establish actual receipt dates or partial quantities received.
+- Historical `SNAPSHOT` entries are assumed learning balances, not verified physical counts or reconstructed inventory history.
 - Partial fulfillment, returns, damage, adjustments, reversals, and transfers are not modeled.
-- Cost data is missing for some sold products; the gross margin is only an estimate, not accounting profit.
-- All customer, vendor, product, and transaction values in the project dataset are generated fictional sample data.
+- The tests do not prove automatic updates to `products.stock_qty` or product-and-quantity consistency between inventory movements and their source records.
+- Cost data is missing for some sold products, so gross margin is an estimate, not accounting profit.
 
 ## Project Scope
 
-This portfolio project focuses on MySQL schema design, sales, purchasing, simple inventory concepts, and SQL reports. It does not include payments, an application/API, cloud deployment, Power BI, or a full operational ERP workflow.
+This portfolio project focuses on MySQL schema design, sales, purchasing, inventory concepts, and SQL reporting, with a separate Azure SQL learning lab.
 
-## Repository Contents
+It does not include payments, an application/API, Power BI, or a full operational ERP workflow.
 
-The public repository should contain reviewed SQL source and selected learning documentation only. Do not add full database backups, local connection logs/settings, credentials, or machine-specific recovery files. The inventory opening baseline script is not part of the general setup steps.
+## Repository Safety
+
+Keep the repository limited to reviewed SQL source files, diagrams, and selected learning documentation.
+
+Do not commit database backups, local connection logs or settings, credentials, or machine-specific recovery files.

@@ -10,6 +10,8 @@
 *.backup
 
 # Historical duplicate SQL copies
+/03_purchase_order_split.sql
+/sql02_queries_before_normalized_cutover.sql
 *نسخة*.sql
 * (2).sql
 * (3).sql

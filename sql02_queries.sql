@@ -16,7 +16,8 @@
 --   * "Estimated gross margin" is NOT accounting profit. It only
 --     subtracts the average received purchase cost of the goods sold.
 --
--- Reference totals (for checking results)
+-- Historical sample-data reference totals from an earlier test run.
+-- Not independently reverified against the current inspected baseline.
 --   Total sales revenue ......... 66,425
 --   Number of sales orders ...... 15 (30 order lines)
 -- =====================================================================
@@ -362,15 +363,21 @@ SELECT (SELECT SUM(quantity * unit_price)
 --   Low Stock    = stock below the reorder level
 --   Overstock    = stock more than twice the reorder level
 --   Normal Stock = everything in between
+--   Unknown      = stock quantity or reorder level is NULL
 -- ---------------------------------------------------------------------
 SELECT p.product_id,
        p.product_name,
        p.stock_qty,
        p.reorder_level,
        ROUND(p.stock_qty / NULLIF(p.reorder_level, 0), 2) AS stock_ratio,
-       CASE WHEN p.stock_qty < p.reorder_level     THEN 'Low Stock'
-            WHEN p.stock_qty > 2 * p.reorder_level THEN 'Overstock'
-            ELSE 'Normal Stock'
+       CASE
+           WHEN p.stock_qty IS NULL OR p.reorder_level IS NULL
+               THEN 'Unknown'
+           WHEN p.stock_qty < p.reorder_level
+               THEN 'Low Stock'
+           WHEN p.stock_qty > 2 * p.reorder_level
+               THEN 'Overstock'
+           ELSE 'Normal Stock'
        END AS stock_status
 FROM products p
 ORDER BY stock_ratio, p.product_id;

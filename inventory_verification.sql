@@ -3,7 +3,7 @@
 USE mini_erp;
 
 -- 1. Compare ledger balances with the stored product balances.
--- The current learning baseline should reconcile to zero difference.
+-- An empty ledger has a zero balance; this does not verify physical stock.
 SELECT p.product_id,
        p.product_name,
        p.stock_qty AS stored_stock_qty,
@@ -25,8 +25,9 @@ GROUP BY p.product_id, p.product_name
 HAVING SUM(t.quantity_change) < 0
 ORDER BY p.product_id;
 
--- 3. Check that every product has exactly one opening baseline.
--- Expected result after the baseline script: zero rows.
+-- 3. Check for one opening row per product in a prepared SNAPSHOT test copy.
+-- The current inspected baseline has an empty ledger and no opening rows.
+-- Expected zero rows only when the prepared test copy has one opening per product.
 SELECT p.product_id, p.product_name,
        SUM(t.txn_type = 'Opening') AS opening_rows
 FROM products p
@@ -36,8 +37,8 @@ HAVING SUM(t.txn_type = 'Opening') IS NULL
     OR SUM(t.txn_type = 'Opening') <> 1
 ORDER BY p.product_id;
 
--- 4. Display baseline provenance. SNAPSHOT is the stored stock value,
--- not a physically verified count or a historical opening balance.
+-- 4. Display opening-row provenance in a prepared test copy.
+-- SNAPSHOT values were copied from stored stock; they are not physical counts.
 SELECT txn_date, assumption_codes, COUNT(*) AS opening_rows,
        SUM(quantity_change) AS units
 FROM inventory_transactions

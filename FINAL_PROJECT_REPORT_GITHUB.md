@@ -1,40 +1,42 @@
-# Mini ERP Project — Final Report
+# Mini ERP — Portfolio Report
 
-Updated: 2026-12-06
+## Project
 
-## Purpose and scope
+An educational MySQL 8.0.46 relational database for sales, purchasing, inventory concepts, and SQL reporting. A separate Azure SQL lab supports DP-300 practice in database inspection, schema changes, integrity checks, restore-related work, and transaction behavior.
 
-An educational MySQL portfolio database using generated fictional sample data. It covers customer/vendor records, products, sales, purchasing, basic inventory balances, and practical SQL reports. It is not an operational ERP system and excludes payments, applications, APIs, cloud deployment, Power BI, and other ERP modules.
+This is a learning and portfolio project, not an operational ERP system. It does not include an application or live business workflows.
 
-## Project structure
+## Data Model and SQL Work
 
-- 9 tables: customers, vendors, products, sales order headers/lines, legacy purchase orders, normalized purchase headers/lines, and inventory transactions.
-- 1 customer sales summary view.
-- `sql02_queries.sql`: read-only sales, purchasing, stock alert, customer, product, and summary reports.
-- `inventory_verification.sql`: read-only balance, opening provenance, negative-balance, source-reference, and purchase migration checks.
-- Schema, relationship, design, testing, and limitation documents explain the model.
+Nine project tables represent customers, vendors, products, sales order headers and lines, legacy purchase orders, normalized purchase headers and lines, and inventory transactions. The `customer_sales_summary` view aggregates sales by customer. The legacy purchase table is retained for comparison with the normalized purchase structure.
 
-## Completed work and recorded checks
+The technical work covers relational modeling, header-and-line relationships, SQL joins and aggregations, view-based reporting, data-integrity checks, Azure SQL filtered unique indexes, and transaction testing.
 
-- Phases 0–3 are documented as complete; normalized purchase tables support reports while the legacy table is retained for comparison.
-- Purchase reports use normalized purchase tables; view DDL is separated from the read-only report file.
-- Saved test evidence records 10 prospective opening rows totaling 283 units.
-- All ten ledger balances tie to stored `products.stock_qty` in the sample test data; tested references have zero orphans; all eight legacy/normalized PO records match.
-- Recorded sample totals: sales revenue 66,425; received purchase cost 78,650; pending purchase cost 3,300. Estimated gross margin is 11,430 with 81.8% coverage.
-- See `GITHUB_TEST_SUMMARY.md`. Results were recorded from earlier test runs and were not rerun during publication preparation.
+Key SQL files:
+- [`database_schema.sql`](database_schema.sql) — database schema.
+- [`sql02_queries.sql`](sql02_queries.sql) — read-only sales, purchasing, and reporting queries.
+- [`inventory_verification.sql`](inventory_verification.sql) — inventory balance, integrity, and source-reference checks.
 
-## Inventory assumptions and limitations
+## Reported Findings
 
-Each opening quantity copies the value already stored in `products.stock_qty` and is tagged `SNAPSHOT`, at a prospective learning cutover dated 2026-12-06. The data does not prove when those stock figures were counted or whether a physical count occurred. These are assumed educational starting balances, not historical facts or verified physical inventory.
+The owner reports 92 rows in the inspected MySQL baseline. The inventory ledger was empty in both inspected environments. In Azure SQL, stored `products.stock_qty` totals 283, but the empty ledger contains no movement records to substantiate those quantities as recorded inventory movements.
 
-No historical Sale or Purchase Receipt entries were invented. Sales have no fulfillment state/date, and purchase orders have no actual receipt date or per-line received quantity. Treating order dates as movement dates creates a negative Wireless Mouse running balance before the recorded receipt. Partial fulfillment, returns, damage, adjustments, and reversals are not modeled.
+A separate historical MySQL test copy contained 102 rows, including 10 assumed `SNAPSHOT` opening entries. These were learning assumptions, not verified historical movements or physical-count evidence, and are not part of the current inspected 92-row baseline.
 
-Financial margin figures are estimates from available received purchase costs, not accounting profit. Three sold products have no received purchase cost in the sample.
+For the Azure SQL lab, the owner reports:
+- 9 project-table primary keys and 12 enabled and trusted foreign keys.
+- No violations from constraint checks and no duplicate non-NULL source references.
+- Two filtered unique indexes replacing nullable source UNIQUE constraints in Azure SQL only. They enforce uniqueness for populated source references while allowing multiple NULL references for opening entries.
+- Successful Opening rollback and Opening commit followed by cleanup tests.
+- Sale and Purchase Receipt records inserted and verified together in one transaction, then rolled back. No standalone Sale-only or Purchase Receipt-only tests were performed.
+- An initial `TEST_ROLLBACK` attempt rejected by a CHECK constraint; it was not a successful test.
 
-## Junior-level learning topics
+`sysdiagrams` is an SSMS support table, not a project table. These Azure results are owner-reported and were not independently rerun during the documentation audit.
 
-- Primary keys, foreign keys, checks, indexes, and one-to-many header/item relationships.
-- How joins and `GROUP BY` produce sales, vendor, customer, category, and monthly reports.
-- How a signed inventory ledger sums to a balance and why an opening is needed.
-- Why the `SNAPSHOT` openings are assumed copied values, not a physical count or historical reconstruction.
-- Why sales and purchase orders do not by themselves prove stock moved, and why the margin is an estimate.
+## Limitations
+
+The tests do not prove automatic updates to `products.stock_qty`, actual physical stock quantities, a complete inventory history, or product-and-quantity consistency between inventory movements and their source records.
+
+Backup integrity, restore verification, and recovery-point evidence were not captured, so no backup or recovery capability is claimed.
+
+See [GITHUB_TEST_SUMMARY.md](GITHUB_TEST_SUMMARY.md) for the detailed evidence and test limitations.
