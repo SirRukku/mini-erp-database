@@ -13,7 +13,7 @@ The project includes nine tables and one customer sales summary view. Purchase o
 - Used joins, grouping, aggregate functions, subqueries, and window functions.
 - Added a view for customer sales summaries.
 - Added read-only inventory verification and legacy/normalized purchase comparisons.
-- Prepared a separate Azure SQL lab with inspection queries and a disposable transaction-test template.
+- Prepared a separate Azure SQL lab with inspection queries and an opt-in transaction-test script; executed the transaction tests on a disposable restore copy and saved the Messages output.
 
 ## Data and Test Notes
 
