@@ -1,5 +1,6 @@
--- Azure SQL / SQL Server. TEMPLATE FOR A DISPOSABLE LAB COPY ONLY.
--- This script writes temporary test rows if explicitly enabled. It has not been run.
+-- Azure SQL / SQL Server. OPT-IN TEMPLATE FOR A DISPOSABLE LAB COPY ONLY.
+-- Successfully executed on DP300-LAP_2026-12-25T22-30Z on 2026-12-27.
+-- Saved Messages output: transaction_test_output.txt. Never run against production.
 -- Review the database name, then set both values below in the disposable copy.
 -- No stock_qty updates are expected or tested. Do not use against production.
 -- A disconnected session after COMMIT can leave the marked row behind.
