@@ -60,4 +60,4 @@ The original execution script and output were not preserved. The file azure_sql/
 
 Purchase reporting uses the normalized purchase tables. The customer sales view has its own creation script, separate from the read-only reporting queries.
 
-Inspection queries and transaction test templates are also kept separate. Transaction templates are intended for a disposable learning database, not production use.
+Inspection queries and the opt-in transaction-test script are kept separate. The transaction-test script was executed on a disposable restore copy; any future run must also use a disposable learning database, never production.
