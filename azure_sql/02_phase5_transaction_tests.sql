@@ -1,5 +1,6 @@
--- Azure SQL / SQL Server. TEMPLATE FOR A DISPOSABLE LAB COPY ONLY.
--- This script writes temporary test rows if explicitly enabled. It has not been run.
+-- Azure SQL / SQL Server. OPT-IN TEMPLATE FOR A DISPOSABLE LAB COPY ONLY.
+-- Successfully executed on DP300-LAP_2026-12-25T22-30Z on 2026-12-27.
+-- Saved Messages output: transaction_test_output.txt. Never run against production.
 -- Review the database name, then set both values below in the disposable copy.
 -- No stock_qty updates are expected or tested. Do not use against production.
 -- A disconnected session after COMMIT can leave the marked row behind.
@@ -12,7 +13,7 @@ IF @run_tests <> 1 OR @expected_database IS NULL OR DB_NAME() <> @expected_datab
 IF @@TRANCOUNT <> 0
     THROW 51001, 'Run in a session with no existing transaction.', 1;
 IF (@@OPTIONS & 2) = 2
-    THROW 51011, 'Disable IMPLICIT_TRANSACTIONS before running this template.', 1;
+    THROW 51020, 'Disable IMPLICIT_TRANSACTIONS before running this template.', 1;
 
 SET XACT_ABORT ON;
 DECLARE @marker nvarchar(20) = N'TEST_' + LEFT(REPLACE(CONVERT(nvarchar(36), NEWID()), N'-', N''), 15);

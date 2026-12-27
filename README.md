@@ -1,97 +1,69 @@
-# Mini ERP Database — MySQL Portfolio Project
+# Mini ERP Database
 
-## Project Overview
+An educational relational database project built with MySQL 8.0.46. It models customer and vendor records, products, sales orders, purchasing, inventory movements, and business reporting using generated fictional sample data.
 
-Mini ERP is an educational MySQL 8.0.46 relational database project covering customer and vendor records, products, sales, purchasing, inventory concepts, and SQL reporting.
+## Project Highlights
 
-It uses generated fictional sample data and demonstrates practical database design and SQL skills. It is a learning and portfolio project, not an operational ERP system. It does not include an application or live business workflows.
+- Designed a relational schema with nine tables and one customer sales summary view.
+- Split purchase orders into header and item tables while retaining the legacy table for comparison.
+- Built SQL reports with joins, aggregations, subqueries, and window functions.
+- Added inventory movement constraints and read-only verification queries.
+- Created a separate Azure SQL learning lab for database inspection, filtered indexes, and transaction practice.
 
-A separate Azure SQL lab complements the project with DP-300 learning and database administration practice. It is a separate environment, not an extension of the MySQL database.
+## Entity Relationship Diagram
 
-## Technologies Used
-
-MySQL 8.0.46 | SQL | MySQL Workbench | Azure SQL Database (separate lab) | T-SQL | SQL Server Management Studio (SSMS)
-
-## Database Structure
-
-The MySQL schema contains nine project tables and one view:
-
-- `customers`, `vendors`, and `products` hold core business records.
-- `sales_orders` and `sales_order_items` represent sales order headers and lines.
-- `purchase_order_headers` and `purchase_order_items` represent normalized purchase orders.
-- `purchase_orders` is retained as a legacy comparison table.
-- `inventory_transactions` is designed to record signed inventory movements.
-- `customer_sales_summary` aggregates sales by customer.
-
-### Entity Relationship Diagram
+The diagram below is exported from the updated [database_schema.dbml](database_schema.dbml) and includes the one-to-many relationship from products to inventory_transactions.
 
 ![Mini ERP Entity Relationship Diagram](ERD.png)
 
-## SQL Work Demonstrated
+## Technologies
 
-- Relational modeling and one-to-many relationships.
-- Primary keys, foreign keys, CHECK constraints, UNIQUE constraints, and indexes.
-- SQL joins, grouping, aggregate functions, and subqueries.
-- Window functions: `SUM() OVER()` for revenue-share calculations and `RANK() OVER()` for customer ranking.
-- Views and read-only reporting queries.
-- Header-and-detail table design for purchasing.
-- Inventory balance comparisons, source-reference checks, and data-integrity verification.
+MySQL 8.0.46 · SQL · MySQL Workbench · Azure SQL Database · T-SQL · SQL Server Management Studio
 
-## Key SQL Files
+## Getting Started
 
-- [`database_schema.sql`](database_schema.sql) creates the MySQL database schema, tables, constraints, indexes, and view. It creates an empty schema and does not insert sample rows.
-- [`sql02_queries.sql`](sql02_queries.sql) contains sales, purchasing, customer, product, and business reporting queries.
-- [`create_customer_sales_summary_view.sql`](create_customer_sales_summary_view.sql) contains the standalone view definition.
-- [`inventory_verification.sql`](inventory_verification.sql) contains read-only queries for checking inventory balances, opening entries, source references, and legacy and normalized purchase orders. It does not add inventory rows. Results depend on the data already in the database.
+Use a new, empty MySQL 8.0.46 environment.
 
-## Inventory Tracking and Data Assumptions
+1. Run database_schema.sql once to create the mini_erp schema, tables, constraints, indexes, and customer_sales_summary view.
+2. Run sample_data.sql once to insert the fictional sample records. The file contains INSERT statements only.
+3. Run sql02_queries.sql to view sales, purchasing, product, customer, and business reports.
+4. Run inventory_verification.sql for read-only inventory and purchase-order checks.
 
-The owner reports that the current inspected MySQL baseline contains 92 rows and has an empty inventory ledger. The separate Azure SQL lab ledger was also reported empty.
+Do not run the schema or sample-data scripts a second time against an already populated database. The schema script creates tables, and the sample-data script uses the existing primary-key values.
 
-In Azure SQL, stored `products.stock_qty` totals 283 across 10 products. Because the ledger is empty, it contains no movement records that substantiate those stored quantities as recorded inventory movements.
+## Main SQL Files
 
-A separate historical MySQL test copy contained 102 rows, including 10 assumed `SNAPSHOT` opening entries totaling 283. These entries copied stored product quantities for a learning exercise. They are not verified historical movements or physical-count evidence, and they are not part of the current inspected MySQL baseline.
+- [database_schema.sql](database_schema.sql) — creates the MySQL schema, tables, constraints, indexes, and view.
+- [sample_data.sql](sample_data.sql) — inserts the fictional sample dataset; it does not create or alter database objects.
+- [sql02_queries.sql](sql02_queries.sql) — read-only reporting queries.
+- [create_customer_sales_summary_view.sql](create_customer_sales_summary_view.sql) — standalone view definition.
+- [inventory_verification.sql](inventory_verification.sql) — read-only inventory, source-reference, and purchase-order checks.
 
-## Azure SQL / DP-300 Learning Lab
+## Azure SQL / DP-300 Lab
 
-The separate Azure SQL lab covers database inspection, reconciliation, schema changes, integrity checks, and transaction behavior.
+The Azure SQL work is separate from the MySQL database.
 
-The owner reports 9 project-table primary keys and 12 enabled and trusted foreign keys. The owner also reports two filtered unique indexes in Azure SQL only to enforce uniqueness on populated inventory source references while allowing multiple NULL references for opening entries.
+- azure_sql/01_phase0_4_inspection.sql contains read-only inspection and integrity queries.
+- azure_sql/02_phase5_transaction_tests.sql is an opt-in transaction test script, successfully executed on a disposable Azure SQL restore copy; its saved output is in [azure_sql/transaction_test_output.txt](azure_sql/transaction_test_output.txt). It must not be run against production.
+- azure_sql/03_filtered_unique_indexes.sql documents a reconstructed migration for the Azure SQL filtered indexes. It is not the original historical execution script and has not been run from this repository.
 
-Reported transaction tests included:
-- A successful Opening rollback.
-- A successful Opening commit followed by cleanup.
-- Sale and Purchase Receipt records inserted and verified together in one transaction, then rolled back. They were not tested separately.
-- An initial `TEST_ROLLBACK` attempt rejected by a CHECK constraint; it was not a successful test.
+## Documentation
 
-These results are owner-reported and were not independently rerun during the documentation audit. Backup integrity and recovery-point verification are not claimed because supporting evidence was not captured.
+- [Database schema](DATABASE_SCHEMA_GITHUB.md)
+- [Database relationships](DATABASE_RELATIONSHIPS.md)
+- [Design decisions](DESIGN_DECISIONS_GITHUB.md)
+- [Testing and verification](TESTING_AND_VERIFICATION.md)
+- [Final project report](FINAL_PROJECT_REPORT_GITHUB.md)
 
-## Testing and Documentation
+## Known Limitations and Assumptions
 
-See [GITHUB_TEST_SUMMARY.md](GITHUB_TEST_SUMMARY.md) for the recorded sample-database results and their evidence limitations.
-
-The schema, relationships, and design decisions are documented in:
-- [DATABASE_SCHEMA_GITHUB.md](DATABASE_SCHEMA_GITHUB.md)
-- [DATABASE_RELATIONSHIPS.md](DATABASE_RELATIONSHIPS.md)
-- [DESIGN_DECISIONS_GITHUB.md](DESIGN_DECISIONS_GITHUB.md)
-
-## Known Limitations
-
-- Sales order dates do not establish shipment dates or prove that orders were fulfilled.
-- Purchase order dates and a `Received` status do not establish actual receipt dates or partial quantities received.
-- Historical `SNAPSHOT` entries are assumed learning balances, not verified physical counts or reconstructed inventory history.
-- Partial fulfillment, returns, damage, adjustments, reversals, and transfers are not modeled.
-- The tests do not prove automatic updates to `products.stock_qty` or product-and-quantity consistency between inventory movements and their source records.
-- Cost data is missing for some sold products, so gross margin is an estimate, not accounting profit.
-
-## Project Scope
-
-This portfolio project focuses on MySQL schema design, sales, purchasing, inventory concepts, and SQL reporting, with a separate Azure SQL learning lab.
-
-It does not include payments, an application/API, Power BI, or a full operational ERP workflow.
-
-## Repository Safety
-
-Keep the repository limited to reviewed SQL source files, diagrams, and selected learning documentation.
-
-Do not commit database backups, local connection logs or settings, credentials, or machine-specific recovery files.
+- This is a learning and portfolio project, not an operational ERP system. It has no application, API, payment workflow, or live business process.
+- The customer, vendor, product, and transaction examples are fictional sample data.
+- Sales order dates do not prove shipment or fulfillment. Purchase order dates and a Received status do not prove the actual receipt date or quantity received.
+- The current inspected MySQL and Azure SQL baselines were recorded with empty inventory ledgers. Stored products.stock_qty values are not a movement history.
+- A separate historical MySQL test copy used assumed SNAPSHOT opening quantities copied from stored stock values. Those values are not verified physical counts or reconstructed historical movements.
+- The inventory model does not cover partial fulfillment, returns, damage, adjustments, reversals, or transfers.
+- The foreign keys and CHECK constraints validate references and row shape; they do not prove that a movement's product and quantity match its source order line.
+- Gross margin figures are estimates based on available received-purchase cost data, not accounting profit.
+- The Azure SQL lab is independent of MySQL. Azure-specific changes do not alter the MySQL schema.
+- The filtered-index migration script is reconstructed from the documented design; the original execution file and output were not preserved.
