@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+<title id="title">Mini ERP sample reporting results</title>
+<desc id="desc">Two charts calculated from the fictional seed dataset: monthly sales and sales revenue by product category.</desc>
+<rect width="1200" height="560" fill="#ffffff"/>
+<text x="600" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#172033">Mini ERP — Sample Reporting Results</text>
+<text x="600" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#586174">Calculated from the fictional seed dataset · Revenue in SAR</text>
+<rect x="35" y="105" width="555" height="390" rx="14" fill="#f7f9fc" stroke="#dce2eb"/>
+<rect x="610" y="105" width="555" height="390" rx="14" fill="#f7f9fc" stroke="#dce2eb"/>
+<text x="312" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#172033">Monthly Sales</text>
+<text x="887" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#172033">Sales by Product Category</text>
+<g stroke="#dce2eb" stroke-width="1">
+<path d="M90 420H550 M90 350H550 M90 280H550 M90 210H550"/>
+<path d="M665 420H1125 M665 350H1125 M665 280H1125 M665 210H1125"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="12" fill="#586174" text-anchor="end">
+<text x="82" y="424">0</text><text x="82" y="354">5k</text><text x="82" y="284">10k</text><text x="82" y="214">15k</text>
+<text x="657" y="424">0</text><text x="657" y="354">15k</text><text x="657" y="284">30k</text><text x="657" y="214">45k</text>
+</g>
+<g fill="#4263a5">
+<rect x="115" y="272" width="48" height="148" rx="4"/><rect x="185" y="318" width="48" height="102" rx="4"/>
+<rect x="255" y="175" width="48" height="245" rx="4"/><rect x="325" y="367" width="48" height="53" rx="4"/>
+<rect x="395" y="165" width="48" height="255" rx="4"/><rect x="465" y="293" width="48" height="127" rx="4"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="12" fill="#172033" text-anchor="middle">
+<text x="139" y="260">10,600</text><text x="209" y="306">7,285</text><text x="279" y="163">17,500</text>
+<text x="349" y="355">3,770</text><text x="419" y="153">18,200</text><text x="489" y="281">9,070</text>
+<text x="139" y="445">Jun</text><text x="209" y="445">Jul</text><text x="279" y="445">Aug</text>
+<text x="349" y="445">Sep</text><text x="419" y="445">Oct</text><text x="489" y="445">Nov</text>
+</g>
+<g fill="#4263a5">
+<rect x="700" y="210" width="66" height="210" rx="4"/><rect x="800" y="363" width="66" height="57" rx="4"/>
+<rect x="900" y="387" width="66" height="33" rx="4"/><rect x="1000" y="408" width="66" height="12" rx="4"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="12" fill="#172033" text-anchor="middle">
+<text x="733" y="198">44,670</text><text x="833" y="351">12,150</text><text x="933" y="375">7,045</text><text x="1033" y="396">2,560</text>
+<text x="733" y="445">Electronics</text><text x="833" y="445">Furniture</text><text x="933" y="445">Stationery</text><text x="1033" y="445">Medical</text>
+</g>
+<text x="600" y="535" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#586174">Illustrative sample-data analysis only — not live business data or operational reporting.</text>
+</svg>

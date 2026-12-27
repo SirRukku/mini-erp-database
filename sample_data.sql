@@ -1,6 +1,5 @@
 -- Fictional Mini ERP sample data for MySQL 8.0.46.
 -- INSERT statements only; no DDL, credentials, contact details, or personal identifiers.
--- Source: the fictional 92-row dataset carried by the project migration source Dump20261222.sql.
 -- Apply after database_schema.sql to an empty mini_erp schema. Run once only.
 
 INSERT INTO customers (customer_id, customer_name, city) VALUES

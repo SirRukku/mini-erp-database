@@ -12,9 +12,13 @@ An educational relational database project built with MySQL 8.0.46. It models cu
 
 ## Entity Relationship Diagram
 
-The diagram below is exported from the updated [database_schema.dbml](database_schema.dbml) and includes the one-to-many relationship from products to inventory_transactions.
-
 ![Mini ERP Entity Relationship Diagram](ERD.png)
+
+## Sample Reporting Results
+
+The charts below are calculated from the fictional seed dataset and are included as illustrative portfolio examples, not live business data.
+
+![Mini ERP sample reporting results](reporting_results.svg)
 
 ## Technologies
 
