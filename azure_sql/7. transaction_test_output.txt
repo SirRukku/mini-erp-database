@@ -1,0 +1,6 @@
+Temporary test marker: TEST_397224044FD3423
+Rollback visibility and cleanup verified.
+Commit visibility and cleanup verified.
+Movement visibility and rollback cleanup verified.
+
+Completion time: 2026-12-27T06:21:51.4364730+03:00
