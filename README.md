@@ -12,7 +12,7 @@ An educational relational database project built with MySQL 8.0.46. It models cu
 
 ## Entity Relationship Diagram
 
-The authoritative relationship source is [database_schema.dbml](database_schema.dbml). The committed ERD.png is awaiting re-export from this updated DBML; do not treat the current PNG as the final diagram.
+The diagram below is exported from the updated [database_schema.dbml](database_schema.dbml) and includes the one-to-many relationship from products to inventory_transactions.
 
 ## Technologies
 
