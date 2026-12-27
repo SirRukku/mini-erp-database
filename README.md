@@ -42,7 +42,7 @@ Do not run the schema or sample-data scripts a second time against an already po
 The Azure SQL work is separate from the MySQL database.
 
 - azure_sql/01_phase0_4_inspection.sql contains read-only inspection and integrity queries.
-- azure_sql/02_phase5_transaction_tests.sql is an opt-in transaction test template for a disposable lab copy. It must not be run against production.
+- azure_sql/02_phase5_transaction_tests.sql is an opt-in transaction test script, successfully executed on a disposable Azure SQL restore copy; its saved output is in [azure_sql/transaction_test_output.txt](azure_sql/transaction_test_output.txt). It must not be run against production.
 - azure_sql/03_filtered_unique_indexes.sql documents a reconstructed migration for the Azure SQL filtered indexes. It is not the original historical execution script and has not been run from this repository.
 
 ## Documentation
