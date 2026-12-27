@@ -14,6 +14,8 @@ An educational relational database project built with MySQL 8.0.46. It models cu
 
 The diagram below is exported from the updated [database_schema.dbml](database_schema.dbml) and includes the one-to-many relationship from products to inventory_transactions.
 
+![Mini ERP Entity Relationship Diagram](ERD.png)
+
 ## Technologies
 
 MySQL 8.0.46 · SQL · MySQL Workbench · Azure SQL Database · T-SQL · SQL Server Management Studio
